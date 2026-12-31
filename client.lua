@@ -1,6 +1,16 @@
 local firedShots = 0
 local lastSentAt = 0
 
+local function formatStats(row)
+    return ('Kills: %d | Tode: %d | Assists: %d | Kopfschüsse: %d | Trefferquote: %s%%'):format(
+        row.kills,
+        row.deaths,
+        row.assists,
+        row.headshots,
+        row.accuracy or 0
+    )
+end
+
 local function sendShotBatch()
     if firedShots <= 0 then return end
     TriggerServerEvent('pvp_stats:server:shotsFired', firedShots)
@@ -59,7 +69,7 @@ RegisterCommand('pvpranks', function()
         local row = rows[i]
         options[#options + 1] = {
             title = ('#%d %s'):format(i, row.citizenid),
-            description = ('K:%d D:%d A:%d HS:%d ACC:%s%%'):format(row.kills, row.deaths, row.assists, row.headshots, row.accuracy or 0)
+            description = formatStats(row)
         }
     end
 
@@ -74,7 +84,7 @@ end, false)
 RegisterCommand('pvpstats', function()
     local row = lib.callback.await('pvp_stats:server:getPlayerStats', false)
     if not row then return end
-    exports['nd-pvp-bridge']:Notify(('K:%d D:%d A:%d HS:%d ACC:%s%%'):format(row.kills, row.deaths, row.assists, row.headshots, row.accuracy or 0), 'inform')
+    exports['nd-pvp-bridge']:Notify(formatStats(row), 'inform')
 end, false)
 
 AddEventHandler('onResourceStop', function(resource)
